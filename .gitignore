@@ -426,3 +426,13 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# --- ISPSN additions ---
+# Local secrets for Docker (only .env.example is committed)
+.env
+# JetBrains Rider settings
+.idea/
+# Local appsettings overrides that may contain secrets
+appsettings.*.local.json
+# macOS Finder metadata
+.DS_Store
