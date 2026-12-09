@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ispsn_ci
+          POSTGRES_PASSWORD: ci_only_throwaway
+          POSTGRES_DB: ispsn_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ispsn_ci -d ispsn_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore ISPSN.sln
+
+      - name: Build
+        run: dotnet build ISPSN.sln --no-restore --configuration Release
+
+      - name: Check formatting
+        run: dotnet format ISPSN.sln --verify-no-changes --no-restore
+
+      - name: Test
+        run: dotnet test ISPSN.sln --no-build --configuration Release
