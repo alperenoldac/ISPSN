@@ -1,4 +1,7 @@
 using ISPSN.Infrastructure;
+using ISPSN.Infrastructure.Identity;
+using ISPSN.Infrastructure.Persistence;
+using ISPSN.Web.Setup;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,10 +13,20 @@ if (string.IsNullOrEmpty(connectionString))
 }
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddIspsnMvc();
 builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddIspsnIdentity();
 
 var app = builder.Build();
+
+// Apply migrations and seed roles, system categories and the first PlatformAdmin (idempotent).
+using (var scope = app.Services.CreateScope())
+{
+    var initializer = scope.ServiceProvider.GetRequiredService<StartupDataInitializer>();
+    await initializer.InitializeAsync(new FirstAdminOptions(
+        builder.Configuration["FirstAdmin:Email"],
+        builder.Configuration["FirstAdmin:Password"]));
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -26,6 +39,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
