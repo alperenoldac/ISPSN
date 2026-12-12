@@ -76,6 +76,14 @@ public class CategoryTests
         Assert.Throws<DomainRuleException>(() => sub.AddSubcategory("Small Ball Bearings"));
     }
 
+    [Fact]
+    public void AddSubcategory_on_system_root_throws()
+    {
+        var otherRoot = Category.CreateSystemOtherRoot();
+
+        Assert.Throws<DomainRuleException>(() => otherRoot.AddSubcategory("Seals"));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
