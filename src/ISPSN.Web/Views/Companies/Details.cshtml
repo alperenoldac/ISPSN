@@ -1,0 +1,52 @@
+@model ISPSN.Application.Companies.CompanyDetails
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<h1>@Model.Name</h1>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success" role="alert">@success</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Contact person</dt>
+    <dd class="col-sm-9">@Model.ContactPerson</dd>
+    <dt class="col-sm-3">Phone</dt>
+    <dd class="col-sm-9">@Model.Phone</dd>
+    <dt class="col-sm-3">E-mail</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Address</dt>
+    <dd class="col-sm-9">@Model.Address</dd>
+    <dt class="col-sm-3">Registered at (UTC)</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+</dl>
+
+<h2 class="h4">Users</h2>
+
+<p>
+    <a asp-action="AddUser" asp-route-id="@Model.Id" class="btn btn-primary">Add user</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Full name</th>
+            <th scope="col">E-mail</th>
+            <th scope="col">Role</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.FullName</td>
+                <td>@user.Email</td>
+                <td>@user.Role</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index">Back to companies</a>

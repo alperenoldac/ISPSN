@@ -90,6 +90,14 @@ public class WebSecuritySetupTests
         Assert.Contains(attributes, a => a.Roles == Roles.PlatformAdmin);
     }
 
+    [Fact]
+    public void CompaniesController_requires_PlatformAdmin_role()
+    {
+        var attributes = typeof(CompaniesController).GetCustomAttributes<AuthorizeAttribute>(inherit: true);
+
+        Assert.Contains(attributes, a => a.Roles == Roles.PlatformAdmin);
+    }
+
     private static ServiceProvider BuildIdentityProvider()
     {
         var services = new ServiceCollection();
