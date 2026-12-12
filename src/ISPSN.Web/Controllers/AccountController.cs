@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using ISPSN.Application.Account;
+using ISPSN.Domain.Exceptions;
 using ISPSN.Infrastructure.Identity;
 using ISPSN.Web.Models.Account;
 using Microsoft.AspNetCore.Authorization;
@@ -9,11 +12,16 @@ namespace ISPSN.Web.Controllers;
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly AccountService _accountService;
     private readonly ILogger<AccountController> _logger;
 
-    public AccountController(SignInManager<ApplicationUser> signInManager, ILogger<AccountController> logger)
+    public AccountController(
+        SignInManager<ApplicationUser> signInManager,
+        AccountService accountService,
+        ILogger<AccountController> logger)
     {
         _signInManager = signInManager;
+        _accountService = accountService;
         _logger = logger;
     }
 
@@ -73,9 +81,59 @@ public class AccountController : Controller
         return RedirectToAction(nameof(Login));
     }
 
+    // UC11 (FR-37): any logged-in user; the global filter requires login.
+    [HttpGet]
+    public IActionResult ChangePassword()
+    {
+        return View(new ChangePasswordInputModel());
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ChangePassword(ChangePasswordInputModel input)
+    {
+        if (!ModelState.IsValid)
+        {
+            ClearPasswords(input);
+            return View(input);
+        }
+
+        try
+        {
+            await _accountService.ChangePasswordAsync(input.CurrentPassword, input.NewPassword);
+        }
+        catch (DomainRuleException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            _logger.LogWarning("Password change failed for user {UserId}.",
+                User.FindFirstValue(ClaimTypes.NameIdentifier));
+            ClearPasswords(input);
+            return View(input);
+        }
+
+        // The security stamp changed, so the cookie is renewed to keep this session valid.
+        var user = await _signInManager.UserManager.GetUserAsync(User);
+        if (user is not null)
+        {
+            await _signInManager.RefreshSignInAsync(user);
+        }
+
+        _logger.LogInformation("Password changed for user {UserId}.",
+            User.FindFirstValue(ClaimTypes.NameIdentifier));
+        TempData["Success"] = "Your password has been changed.";
+        return RedirectToAction(nameof(ChangePassword));
+    }
+
     [HttpGet]
     public IActionResult AccessDenied()
     {
         return View();
+    }
+
+    // Passwords are never sent back to the browser after a POST.
+    private static void ClearPasswords(ChangePasswordInputModel input)
+    {
+        input.CurrentPassword = string.Empty;
+        input.NewPassword = string.Empty;
+        input.ConfirmNewPassword = string.Empty;
     }
 }
