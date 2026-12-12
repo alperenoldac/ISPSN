@@ -1,4 +1,7 @@
+using ISPSN.Application.Abstractions;
+using ISPSN.Application.Categories;
 using ISPSN.Infrastructure.Persistence;
+using ISPSN.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,6 +13,8 @@ public static class DependencyInjection
     {
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<StartupDataInitializer>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
         return services;
     }
 }

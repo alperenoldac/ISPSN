@@ -1,0 +1,33 @@
+@model ISPSN.Web.Models.Categories.RenameCategoryViewModel
+@{
+    ViewData["Title"] = "Rename category";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    Current name: <strong>@Model.CurrentName</strong>
+    @if (Model.ParentName is not null)
+    {
+        <span class="text-muted">(subcategory of @Model.ParentName)</span>
+    }
+</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Rename" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Name" class="form-label"></label>
+                <input asp-for="Input.Name" class="form-control" />
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

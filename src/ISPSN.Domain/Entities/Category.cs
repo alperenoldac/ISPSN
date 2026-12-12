@@ -45,6 +45,11 @@ public class Category
     public Category AddSubcategory(string name)
     {
         EnsureIsRoot();
+        if (IsSystem)
+        {
+            throw new DomainRuleException("Subcategories cannot be added to a system category.");
+        }
+
         return new Category(name, parentId: Id, isSystem: false);
     }
 

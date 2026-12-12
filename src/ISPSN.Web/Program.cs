@@ -15,6 +15,7 @@ if (string.IsNullOrEmpty(connectionString))
 // Add services to the container.
 builder.Services.AddIspsnMvc();
 builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddIspsnApplication();
 builder.Services.AddIspsnIdentity();
 
 var app = builder.Build();
