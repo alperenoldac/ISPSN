@@ -1,5 +1,8 @@
+using ISPSN.Application.Abstractions;
+using ISPSN.Application.Account;
 using ISPSN.Application.Categories;
 using ISPSN.Application.Companies;
+using ISPSN.Web.Security;
 
 namespace ISPSN.Web.Setup;
 
@@ -9,6 +12,9 @@ public static class ApplicationServicesSetup
     {
         services.AddScoped<CategoryService>();
         services.AddScoped<CompanyService>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<AccountService>();
         return services;
     }
 }

@@ -57,6 +57,20 @@ public class IdentityService : IIdentityService
         return IdentityOperationResult.Success();
     }
 
+    // Identity checks the current password, applies the password rules and updates the security stamp.
+    public async Task<IdentityOperationResult> ChangePasswordAsync(
+        Guid userId, string currentPassword, string newPassword, CancellationToken ct)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+        {
+            return new IdentityOperationResult(false, ["User not found."]);
+        }
+
+        var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+        return result.Succeeded ? IdentityOperationResult.Success() : ToFailure(result);
+    }
+
     private static IdentityOperationResult ToFailure(IdentityResult result)
     {
         return new IdentityOperationResult(false, result.Errors.Select(e => e.Description).ToList());

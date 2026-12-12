@@ -8,4 +8,7 @@ public interface IIdentityService
     Task<IReadOnlyList<CompanyUserItem>> GetCompanyUsersAsync(Guid companyId, CancellationToken ct);
 
     Task<IdentityOperationResult> CreateCompanyUserAsync(NewCompanyUser user, CancellationToken ct);
+
+    Task<IdentityOperationResult> ChangePasswordAsync(
+        Guid userId, string currentPassword, string newPassword, CancellationToken ct);
 }
