@@ -1,4 +1,5 @@
 using System.Reflection;
+using ISPSN.Application.Security;
 using ISPSN.Infrastructure.Persistence;
 using ISPSN.Web.Controllers;
 using ISPSN.Web.Setup;
@@ -79,6 +80,14 @@ public class WebSecuritySetupTests
             Assert.Equal(typeof(AccountController), m.DeclaringType);
             Assert.Equal(nameof(AccountController.Login), m.Name);
         });
+    }
+
+    [Fact]
+    public void CategoriesController_requires_PlatformAdmin_role()
+    {
+        var attributes = typeof(CategoriesController).GetCustomAttributes<AuthorizeAttribute>(inherit: true);
+
+        Assert.Contains(attributes, a => a.Roles == Roles.PlatformAdmin);
     }
 
     private static ServiceProvider BuildIdentityProvider()
