@@ -1,0 +1,39 @@
+@model IReadOnlyList<ISPSN.Application.Companies.CompanyListItem>
+@{
+    ViewData["Title"] = "Companies";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success" role="alert">@success</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Register company</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Contact person</th>
+            <th scope="col">Phone</th>
+            <th scope="col">E-mail</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var company in Model)
+        {
+            <tr>
+                <td>@company.Name</td>
+                <td>@company.ContactPerson</td>
+                <td>@company.Phone</td>
+                <td>@company.Email</td>
+                <td><a asp-action="Details" asp-route-id="@company.Id" class="btn btn-sm btn-outline-secondary">Details</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
