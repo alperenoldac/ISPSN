@@ -1,7 +1,10 @@
 using ISPSN.Application.Abstractions;
 using ISPSN.Application.Categories;
+using ISPSN.Application.Companies;
+using ISPSN.Infrastructure.Identity;
 using ISPSN.Infrastructure.Persistence;
 using ISPSN.Infrastructure.Persistence.Repositories;
+using ISPSN.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +18,9 @@ public static class DependencyInjection
         services.AddScoped<StartupDataInitializer>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddSingleton<IClock, SystemClock>();
+        services.AddScoped<ICompanyRepository, CompanyRepository>();
+        services.AddScoped<IIdentityService, IdentityService>();
         return services;
     }
 }
