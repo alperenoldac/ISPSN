@@ -1,0 +1,80 @@
+@model ISPSN.Web.Models.Listings.CreateListingViewModel
+@using ISPSN.Domain.Entities
+@using ISPSN.Domain.Enums
+@{
+    ViewData["Title"] = "New listing";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Input.CategoryId" class="form-label"></label>
+                <select name="Input.CategoryId" id="Input_CategoryId" class="form-select">
+                    <option value="">-- Select a subcategory --</option>
+                    @foreach (var root in Model.Categories)
+                    {
+                        <optgroup label="@root.Name">
+                            @foreach (var sub in root.Subcategories)
+                            {
+                                <option value="@sub.Id" selected="@(sub.Id == Model.Input.CategoryId)">@sub.Name</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                <span asp-validation-for="Input.CategoryId" class="text-danger"></span>
+                <div class="form-text">Choose “Other” if the category or subcategory is not in the list.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.PartNumber" class="form-label"></label>
+                <input asp-for="Input.PartNumber" class="form-control" />
+                <span asp-validation-for="Input.PartNumber" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Manufacturer" class="form-label"></label>
+                <input asp-for="Input.Manufacturer" class="form-control" />
+                <span asp-validation-for="Input.Manufacturer" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Condition" class="form-label"></label>
+                <select asp-for="Input.Condition" asp-items="Html.GetEnumSelectList<PartCondition>()" class="form-select">
+                    <option value="">-- Select --</option>
+                </select>
+                <span asp-validation-for="Input.Condition" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Quantity" class="form-label"></label>
+                <input asp-for="Input.Quantity" type="number" min="1" class="form-control" />
+                <span asp-validation-for="Input.Quantity" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.AllowedRequestType" class="form-label"></label>
+                <select asp-for="Input.AllowedRequestType" asp-items="Html.GetEnumSelectList<RequestType>()" class="form-select">
+                    <option value="">-- Select --</option>
+                </select>
+                <span asp-validation-for="Input.AllowedRequestType" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Description" class="form-label"></label>
+                <textarea asp-for="Input.Description" class="form-control" rows="4" maxlength="@Listing.DescriptionMaxLength"></textarea>
+                <span asp-validation-for="Input.Description" class="text-danger"></span>
+                <div class="form-text">Optional. Do not write company names, phone numbers or other details that identify your company.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Photo" class="form-label"></label>
+                <input asp-for="Input.Photo" type="file" accept="image/jpeg,image/png" class="form-control" />
+                <span asp-validation-for="Input.Photo" class="text-danger"></span>
+                <div class="form-text">JPEG or PNG, max 5 MB. The photo must not show logos, labels, the factory interior or anything else that identifies your company. Location data (EXIF/GPS) is removed automatically.</div>
+            </div>
+            <button type="submit" class="btn btn-primary">Create listing</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
