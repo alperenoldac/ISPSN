@@ -1,5 +1,6 @@
 using System.Reflection;
 using ISPSN.Application.Security;
+using ISPSN.Infrastructure.Identity;
 using ISPSN.Infrastructure.Persistence;
 using ISPSN.Web.Controllers;
 using ISPSN.Web.Setup;
@@ -96,6 +97,35 @@ public class WebSecuritySetupTests
         var attributes = typeof(CompaniesController).GetCustomAttributes<AuthorizeAttribute>(inherit: true);
 
         Assert.Contains(attributes, a => a.Roles == Roles.PlatformAdmin);
+    }
+
+    [Fact]
+    public void ListingsController_requires_CompanyManager_role()
+    {
+        var attributes = typeof(ListingsController).GetCustomAttributes<AuthorizeAttribute>(inherit: true);
+
+        Assert.Contains(attributes, a => a.Roles == Roles.CompanyManager);
+    }
+
+    [Fact]
+    public void PhotosController_requires_a_logged_in_user()
+    {
+        Assert.True(typeof(PhotosController).IsDefined(typeof(AuthorizeAttribute), inherit: true));
+        Assert.False(typeof(PhotosController).IsDefined(typeof(AllowAnonymousAttribute), inherit: true));
+        Assert.DoesNotContain(
+            typeof(PhotosController).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly),
+            m => m.IsDefined(typeof(AllowAnonymousAttribute), inherit: true));
+    }
+
+    [Fact]
+    public void Identity_uses_AppClaimsPrincipalFactory()
+    {
+        using var provider = BuildIdentityProvider();
+        using var scope = provider.CreateScope();
+
+        var factory = scope.ServiceProvider.GetRequiredService<IUserClaimsPrincipalFactory<ApplicationUser>>();
+
+        Assert.IsType<AppClaimsPrincipalFactory>(factory);
     }
 
     private static ServiceProvider BuildIdentityProvider()
