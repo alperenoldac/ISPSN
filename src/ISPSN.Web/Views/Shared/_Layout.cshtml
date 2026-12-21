@@ -41,6 +41,12 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Listings" asp-action="Index">My listings</a>
                             </li>
                         }
+                        @if (User.IsInRole(Roles.Technician))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Search" asp-action="Index">Search</a>
+                            </li>
+                        }
                     </ul>
                     @if (User.Identity?.IsAuthenticated == true)
                     {

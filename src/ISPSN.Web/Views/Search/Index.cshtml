@@ -1,0 +1,104 @@
+@model ISPSN.Web.Models.Search.SearchViewModel
+@using ISPSN.Domain.Enums
+@using ISPSN.Web.Controllers
+@{
+    ViewData["Title"] = "Search parts";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>Listings of your own company are not shown. The owner company is shown only after a request is accepted.</p>
+
+<form method="get" asp-action="Index" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Input.PartNumber" class="form-label"></label>
+            <input asp-for="Input.PartNumber" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.Manufacturer" class="form-label"></label>
+            <input asp-for="Input.Manufacturer" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.CategoryId" class="form-label"></label>
+            <select name="Input.CategoryId" id="Input_CategoryId" class="form-select">
+                <option value="">All categories</option>
+                @foreach (var root in Model.Categories)
+                {
+                    <option value="@root.Id" selected="@(root.Id == Model.Input.CategoryId)">@root.Name (all)</option>
+                    @foreach (var sub in root.Subcategories)
+                    {
+                        <option value="@sub.Id" selected="@(sub.Id == Model.Input.CategoryId)">@root.Name / @sub.Name</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.Condition" class="form-label"></label>
+            <select asp-for="Input.Condition" asp-items="Html.GetEnumSelectList<PartCondition>()" class="form-select">
+                <option value="">Any</option>
+            </select>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Input.Text" class="form-label"></label>
+            <input asp-for="Input.Text" class="form-control" />
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-action="Index" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
+
+@if (ViewData.ModelState.IsValid)
+{
+    <p>
+        @Model.Results.Count listing(s) found.
+        @if (Model.Results.Count == Model.MaxResults)
+        {
+            <span>Only the newest @Model.MaxResults are shown. Narrow the search.</span>
+        }
+    </p>
+
+    @if (Model.Results.Count == 0)
+    {
+        <p>No listings found.</p>
+    }
+    else
+    {
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Photo</th>
+                    <th scope="col">Part number</th>
+                    <th scope="col">Manufacturer</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Condition</th>
+                    <th scope="col">Available</th>
+                    <th scope="col">Request type</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var listing in Model.Results)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@listing.Id">
+                                <img src="@Url.Action(nameof(PhotosController.Thumbnail), "Photos", new { photoId = listing.PhotoId })" alt="Part photo" class="img-thumbnail" style="max-width: 80px;" />
+                            </a>
+                        </td>
+                        <td>@listing.PartNumber</td>
+                        <td>@listing.Manufacturer</td>
+                        <td>@listing.CategoryPath</td>
+                        <td>@listing.Condition</td>
+                        <td>@listing.AvailableQuantity</td>
+                        <td>@listing.AllowedRequestType</td>
+                        <td><a asp-action="Details" asp-route-id="@listing.Id">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
