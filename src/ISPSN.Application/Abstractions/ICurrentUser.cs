@@ -6,4 +6,9 @@ namespace ISPSN.Application.Abstractions;
 public interface ICurrentUser
 {
     Guid UserId { get; }
+
+    /// <summary>
+    /// The user's company from the login cookie; null for PlatformAdmin.
+    /// </summary>
+    Guid? CompanyId { get; }
 }

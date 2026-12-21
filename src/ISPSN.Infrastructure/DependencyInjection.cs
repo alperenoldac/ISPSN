@@ -2,6 +2,7 @@ using ISPSN.Application.Abstractions;
 using ISPSN.Application.Categories;
 using ISPSN.Application.Companies;
 using ISPSN.Application.Images;
+using ISPSN.Application.Listings;
 using ISPSN.Infrastructure.Identity;
 using ISPSN.Infrastructure.Images;
 using ISPSN.Infrastructure.Persistence;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddSingleton<IClock, SystemClock>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
+        services.AddScoped<IListingRepository, ListingRepository>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();   // stateless, safe to share
         return services;
