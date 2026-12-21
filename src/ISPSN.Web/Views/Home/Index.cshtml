@@ -1,8 +1,21 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1>Industrial Spare Parts Sharing Network</h1>
+<p class="lead">Find spare parts that other factories in your industrial zone no longer need.</p>
+<p>Owner companies stay anonymous in the search.</p>
+
+@if (User.IsInRole(Roles.PlatformAdmin))
+{
+    <a class="btn btn-primary" asp-controller="Categories" asp-action="Index">Manage categories</a>
+    <a class="btn btn-primary" asp-controller="Companies" asp-action="Index">Manage companies</a>
+}
+@if (User.IsInRole(Roles.CompanyManager))
+{
+    <a class="btn btn-primary" asp-controller="Listings" asp-action="Index">My listings</a>
+}
+@if (User.IsInRole(Roles.Technician))
+{
+    <a class="btn btn-primary" asp-controller="Search" asp-action="Index">Search parts</a>
+}
