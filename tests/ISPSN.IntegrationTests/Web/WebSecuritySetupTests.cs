@@ -108,6 +108,14 @@ public class WebSecuritySetupTests
     }
 
     [Fact]
+    public void SearchController_requires_Technician_role()
+    {
+        var attributes = typeof(SearchController).GetCustomAttributes<AuthorizeAttribute>(inherit: true);
+
+        Assert.Contains(attributes, a => a.Roles == Roles.Technician);
+    }
+
+    [Fact]
     public void PhotosController_requires_a_logged_in_user()
     {
         Assert.True(typeof(PhotosController).IsDefined(typeof(AuthorizeAttribute), inherit: true));
